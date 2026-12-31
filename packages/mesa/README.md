@@ -89,6 +89,10 @@ on success and prints one line such as `GL_RENDERER=softpipe PASS`.
 Look for virgl in the renderer on a 3D-enabled guest. A softpipe pass
 only proves software rendering, including when Mesa falls back internally.
 
+Checked on 2026-12-31 in a debug guest with the unmodified Linux virtio-gpu
+driver in a driver domain and QEMU's `virtio-gpu-gl-pci`. The host rendered
+with its own Mesa in software: `GL_RENDERER=virgl (LLVMPIPE ...) PASS`.
+
 Without sysfs, core libdrm would discard DRM nodes during enumeration
 and EGL could not match the GBM fd to an EGLDevice. The port uses one
 libdrm faux bus identity for the character devices at 226:0 and 226:128

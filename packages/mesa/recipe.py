@@ -137,6 +137,8 @@ def build(b, mesa, libdrm):
     common["patch"](b, mesa, "patches/static.patch", "patches/builtin-gbm.patch", "patches/musl-threads.patch")
     # Weak references leave recursive mutex setup unresolved in a static musl link.
     common["patch"](b, mesa, "patches/static-mutex.patch")
+    # The shader cache on disk is keyed by the build ID, which a static program does not find.
+    common["patch"](b, mesa, "patches/virgl-without-build-id.patch")
     configure(b, mesa, libdrm, flags)
     compile_mesa(b)
     return package(b, mesa, libdrm, begin, end)
