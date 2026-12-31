@@ -43,7 +43,11 @@ jobs:
         run: python3 -B scripts/ci_sdk.py --arch ${{ matrix.arch }} --out "$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
       - name: Build every package
         run: python3 -B scripts/ports.py build --arch ${{ matrix.arch }}
-      - name: Build the image stages
+      - name: Install Wayland build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison libexpat1-dev
+      - name: Build the image and library stages
         run: python3 -B scripts/ports.py stage --arch ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:

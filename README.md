@@ -32,6 +32,8 @@ architecture pass `--arch` and set `OK_APP_PROFILES` as the SDK's
 With `patch` installed, `python3 scripts/ports.py stage vim busybox` builds
 [image stages](docs/image-stages.md) under `build/ARCH/stages`. Vim also
 builds as a store package. BusyBox is image-only and skipped by `build`.
+With Bison and the Expat development files, `python3 scripts/ports.py stage wayland`
+builds a [library stage](docs/image-stages.md#library-stages) for static linking.
 
 ## Rules
 

@@ -34,6 +34,8 @@ def check(selected: list[str]) -> list[dict]:
     found: dict[str, dict] = {}
     for name in selected:
         package = load(name)
+        if package.get("library") and package.get("image"):
+            raise ValueError(f"{name}: choose one stage kind")
         if package["name"] != name or not (PACKAGES / name / "recipe.py").is_file():
             raise ValueError(f"{name}: the directory needs a recipe and the package's own name")
         for archive in package["archives"]:
@@ -103,8 +105,12 @@ def main() -> None:
         print("\n".join(selected))
         return
     if args.action in ("stage", "build"):
-        key = "image" if args.action == "stage" else "exports"
-        selected = [name for name in selected if load(name).get(key)]
+        def supports(package):
+            if args.action == "stage":
+                return package.get("image") or package.get("library")
+            return package["exports"]
+
+        selected = [name for name in selected if supports(load(name))]
         for name in args.names:
             if name not in selected:
                 parser.error(f"{name} does not support {args.action}")
