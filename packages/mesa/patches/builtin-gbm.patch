@@ -1,0 +1,51 @@
+--- a/src/gbm/meson.build
++++ b/src/gbm/meson.build
+@@ -4,7 +4,6 @@
+ inc_gbm = include_directories('.', 'main', 'backends/dri')
+ 
+ files_gbm = files(
+-  'main/backend.c',
+   'main/backend.h',
+   'main/gbm.c',
+   'main/gbm.h',
+--- a/src/gbm/backends/dri/gbm_dri.c
++++ b/src/gbm/backends/dri/gbm_dri.c
+@@ -60,7 +60,9 @@
+ #include "wayland-drm.h"
+ #endif
+ 
+-static const struct gbm_core *core;
++#include "backend.h"
++
++static const struct gbm_core *const core = &gbm_core;
+ 
+ static GLboolean
+ dri_validate_egl_image(void *image, void *data)
+@@ -1262,16 +1264,14 @@
+    return NULL;
+ }
+ 
+-struct gbm_backend gbm_dri_backend = {
+-   .v0.backend_version = GBM_BACKEND_ABI_VERSION,
+-   .v0.backend_name = "dri",
+-   .v0.create_device = dri_device_create,
+-};
+-
+-struct gbm_backend * gbmint_get_backend(const struct gbm_core *gbm_core);
+-
+-PUBLIC struct gbm_backend *
+-gbmint_get_backend(const struct gbm_core *gbm_core) {
+-   core = gbm_core;
+-   return &gbm_dri_backend;
+-};
++struct gbm_device *
++_gbm_create_device(int fd)
++{
++   return dri_device_create(fd, GBM_BACKEND_ABI_VERSION);
++}
++
++void
++_gbm_device_destroy(struct gbm_device *gbm)
++{
++   dri_destroy(gbm);
++}
