@@ -1,0 +1,38 @@
+{
+  "name": "mesa",
+  "version": "26.3.3",
+  "license": "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND LicenseRef-SGI-B-2.0 AND LicenseRef-BSL-1.0",
+  "summary": "Static EGL, GBM and OpenGL with virgl and softpipe",
+  "exports": ["mesa-check"],
+  "system": "recipe",
+  "cxx": true,
+  "archives": [
+    {
+      "name": "mesa",
+      "version": "26.3.3",
+      "license": "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND LicenseRef-SGI-B-2.0 AND LicenseRef-BSL-1.0",
+      "archive": "mesa-26.3.3.tar.xz",
+      "url": "https://archive.mesa3d.org/mesa-26.3.3.tar.xz",
+      "sha256": "36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025",
+      "kind": "file"
+    },
+    {
+      "name": "libdrm",
+      "version": "2.4.134",
+      "license": "MIT",
+      "archive": "libdrm-2.4.134.tar.xz",
+      "url": "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz",
+      "sha256": "ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95",
+      "skip_symlinks": [
+        "libdrm-2.4.134/tests/amdgpu/.editorconfig",
+        "libdrm-2.4.134/intel/tests/gen4-3d.batch.sh",
+        "libdrm-2.4.134/intel/tests/gen5-3d.batch.sh",
+        "libdrm-2.4.134/intel/tests/gen6-3d.batch.sh",
+        "libdrm-2.4.134/intel/tests/gen7-2d-copy.batch.sh",
+        "libdrm-2.4.134/intel/tests/gen7-3d.batch.sh",
+        "libdrm-2.4.134/intel/tests/gm45-3d.batch.sh"
+      ]
+    }
+  ],
+  "tests": [{"args": []}]
+}

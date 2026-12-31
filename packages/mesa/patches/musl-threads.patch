@@ -1,0 +1,11 @@
+--- a/meson.build
++++ b/meson.build
+@@ -1909,7 +1909,7 @@
+   # kernel32 is enough for c11/threads.h and it's already linked by meson by default
+   dep_thread = null_dep
+ else
+-  dep_thread = dependency('threads')
++  dep_thread = declare_dependency(compile_args : '-D_REENTRANT')
+ endif
+ if dep_thread.found()
+   pre_args += '-DHAVE_PTHREAD'

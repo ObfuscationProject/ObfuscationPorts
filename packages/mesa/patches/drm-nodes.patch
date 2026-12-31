@@ -1,0 +1,67 @@
+--- a/xf86drm.c
++++ b/xf86drm.c
+@@ -3321,6 +3321,11 @@
+ #endif
+ }
+ 
++static bool isGuestNode(int maj, int min)
++{
++    return maj == DRM_MAJOR && (min == 0 || min == 128);
++}
++
+ static bool drmNodeIsDRM(int maj, int min)
+ {
+ #ifdef __linux__
+@@ -3329,7 +3334,7 @@
+ 
+     snprintf(path, sizeof(path), "/sys/dev/char/%d:%d/device/drm",
+              maj, min);
+-    return stat(path, &sbuf) == 0;
++    return isGuestNode(maj, min) || stat(path, &sbuf) == 0;
+ #elif defined(__FreeBSD__)
+     char name[SPECNAMELEN];
+ 
+@@ -3437,6 +3442,13 @@
+     snprintf(buf, sizeof(buf), "/sys/dev/char/%d:%d/device/drm", maj, min);
+ 
+     sysdir = opendir(buf);
++    if (!sysdir && isGuestNode(maj, min)) {
++        int id = drmGetMinorBase(type);
++        snprintf(dev_name, sizeof(dev_name), DRM_DIR_NAME "/%s%d", name, id);
++        if (stat(dev_name, &sbuf) == 0 && S_ISCHR(sbuf.st_mode) &&
++            sbuf.st_rdev == makedev(maj, id))
++            return strdup(dev_name);
++    }
+     if (!sysdir)
+         return NULL;
+ 
+@@ -3628,6 +3640,8 @@
+     snprintf(path, sizeof(path), "/sys/dev/char/%d:%d/device", maj, min);
+ 
+     subsystem_type = get_subsystem_type(path);
++    if (subsystem_type < 0 && isGuestNode(maj, min))
++        return DRM_BUS_FAUX;
+     /* Try to get the parent (underlying) device type */
+     if (subsystem_type == DRM_BUS_VIRTIO) {
+         /* Assume virtio-pci on error */
+@@ -4508,6 +4522,11 @@
+ 
+     dev->businfo.faux = (drmFauxBusInfoPtr)ptr;
+ 
++    if (isGuestNode(maj, min)) {
++        strcpy(dev->businfo.faux->name, "virtio-gpu");
++        *device = dev;
++        return 0;
++    }
+     ret = drmParseFauxBusInfo(maj, min, dev->businfo.faux->name);
+     if (ret < 0)
+         goto free_device;
+@@ -4932,6 +4951,8 @@
+     snprintf(path, sizeof(path), "/sys/dev/char/%d:%d", maj, min);
+ 
+     value = sysfs_uevent_get(path, "DEVNAME");
++    if (!value && isGuestNode(maj, min))
++        return drmGetMinorNameForFD(fd, min == 128 ? DRM_NODE_RENDER : DRM_NODE_PRIMARY);
+     if (!value)
+         return NULL;
+ 
