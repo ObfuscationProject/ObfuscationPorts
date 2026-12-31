@@ -84,25 +84,35 @@ def build(selected: list[str], arch: str, archives: Path, out: Path, *, aggregat
     sdk = os.environ.get("OK_APP_SDK")
     if not sdk:
         raise ValueError("set OK_APP_SDK to an authenticated application SDK")
+    profile_file = os.getenv("OK_APP_PROFILES")
+    rows = json.loads(Path(profile_file).read_bytes()) if profile_file else {}
     for name in selected:
         project = PACKAGES / name
-        profiles = load(name).get("architectures")
+        package = load(name)
+        profiles = package.get("architectures")
         if profiles and arch not in profiles and arch != "all":
             if not aggregate:
                 raise ValueError(f"{name} is not offered on {arch}")
-            print(f"Skipping {name} on {arch} (no upstream backend)", flush=True)
+            print(f"Skipping {name} on {arch} (unsupported architecture)", flush=True)
             continue
         command = [Path(sdk) / "bin/oksdk"]
         if (project / "package.py").is_file():
             command = [sys.executable, "-IB", "package.py"]
         targets = {arch: out}
-        if profiles and arch == "all":
+        if (profiles or package.get("cxx")) and arch == "all":
             # Match oksdk's per-profile output layout while omitting unsupported backends.
-            if not os.getenv("OK_APP_PROFILES"):
+            if not profile_file:
                 raise ValueError("--arch all requires OK_APP_PROFILES")
-            rows = json.loads(Path(os.environ["OK_APP_PROFILES"]).read_bytes())
-            targets = {a: out / a / rows[a].get("mode", os.getenv("OK_APP_MODE", "release")) for a in profiles}
+            targets = {a: out / a / rows[a].get("mode", os.getenv("OK_APP_MODE", "release"))
+                       for a in profiles or rows}
         for target, directory in targets.items():
+            if package.get("cxx"):
+                root = Path(profile_file).parent / rows[target]["sdk"] if profile_file else Path(sdk)
+                if json.loads((root / "manifest.json").read_bytes()).get("cxx") is None:
+                    if not aggregate:
+                        raise ValueError(f"{name} on {target} requires an SDK with hosted C++")
+                    print(f"Skipping {name} on {target} (SDK has no hosted C++)", flush=True)
+                    continue
             subprocess.run([*command, "package", "--arch", target, "--archives", archives.resolve(),
                             "--out", directory.resolve()], cwd=project, check=True)
 

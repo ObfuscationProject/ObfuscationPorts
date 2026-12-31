@@ -28,9 +28,11 @@ def configure(b, source, *options, cc="ok-cc", cppflags="", ldflags="", variable
            *options], source)
 
 
-def patch(b, source, *names):
+def patch(b, source, *names, fuzz=None):
+    options = [] if fuzz is None else [f"--fuzz={fuzz}"]
     for name in names:
-        b.run(["patch", "-p1", "--forward", "--batch", "--no-backup-if-mismatch", "-d", source, "-i", b.local(name)], b.out)
+        b.run(["patch", "-p1", "--forward", "--batch", "--no-backup-if-mismatch", *options,
+               "-d", source, "-i", b.local(name)], b.out)
 
 
 def notices(name, source, *files):
