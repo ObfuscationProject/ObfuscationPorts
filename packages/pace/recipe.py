@@ -8,7 +8,7 @@ import tarfile
 
 PATCHES = ("0001-musl", "0002-sockets", "0002b-peer-credentials", "0003-event-queue",
            "0004-trust", "0005-stream-credit", "0006-http-get", "0007-multicall")
-JOBS = 4
+JOBS = 3
 
 # Mirrors xmake/targets.lua. The HTTP/1 library also owns gateway services.
 MODULES = {
@@ -41,10 +41,15 @@ DEFINES = ["-DPACE_HAS_" + name for name in FEATURES.split()]
 
 
 def build_openssl(b, source, sdk, common, flags, ssl):
+    from static_elf import ELF_PROFILES
+
+    # These targets use the width of the target ABI's unsigned long for BIGNUM limbs.
+    elf_class, _, _ = ELF_PROFILES[b.arch]
+    target = {1: "obfuscation32", 2: "obfuscation64"}[elf_class]
     # Configure embeds CC in buildinf.h. Use a relative driver and musl's POSIX strerror_r.
     driver = common["compiler"](b, "obfuscation-cc", [*flags, "-U_GNU_SOURCE", "-D_BSD_SOURCE", "-D_XOPEN_SOURCE=700"])
     driver.rename(source / driver.name)
-    b.run(["perl", "Configure", "--config=" + str(b.local("obfuscation.conf")), "obfuscation64",
+    b.run(["perl", "Configure", "--config=" + str(b.local("obfuscation.conf")), target,
            "no-shared", "no-engine", "no-dso", "no-module", "no-tests", "no-apps", "no-asm", "no-async",
            "threads", "--with-rand-seed=getrandom", "--prefix=/usr", f"--openssldir={ssl}",
            "CC=./obfuscation-cc", "AR=ok-ar", "RANLIB=ok-ranlib"], source)
