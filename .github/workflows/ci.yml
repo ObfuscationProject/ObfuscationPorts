@@ -41,14 +41,15 @@ jobs:
         run: python3 -B scripts/ports.py fetch
       - name: Restore the pinned SDK and toolchain
         run: python3 -B scripts/ci_sdk.py --arch ${{ matrix.arch }} --out "$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
-      - name: Install the libraries of the host's Python
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends zlib1g-dev
+      - name: Install host tools
+        # zlib for the host's Python, expat for the Wayland scanner, the rest for Mesa. Ubuntu's Meson is too old for it.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zlib1g-dev libexpat1-dev bison flex ninja-build pkg-config \
+            python3-mako python3-packaging python3-yaml
+          pipx install meson==1.13.1
       - name: Build every package
         run: python3 -B scripts/ports.py build --arch ${{ matrix.arch }}
-      - name: Install Wayland build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bison libexpat1-dev
       - name: Build the image and library stages
         run: python3 -B scripts/ports.py stage --arch ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
