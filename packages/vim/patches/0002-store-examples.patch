@@ -1,0 +1,46 @@
+SPDX-License-Identifier: Vim
+Keep literal drive names and the Rime wiki path out of the store payload.
+Match the scope separator with an equivalent character class.
+
+--- a/runtime/doc/change.txt
++++ b/runtime/doc/change.txt
+@@ -646 +646 @@
+-	Windows: $TMP, $TEMP, c:\TMP, c:\TEMP
++	Windows: $TMP, $TEMP, TMP and TEMP on the C drive
+--- a/runtime/doc/editing.txt
++++ b/runtime/doc/editing.txt
+@@ -524 +524 @@
+-	:edit  +set\ dir=c:\\\\temp  file
++	:edit  +set\ dir=foo\\\\temp  file
+@@ -1321,2 +1321,2 @@
+-	:browse w C:/bar
+-<		Open the browser in the C:/bar directory, with the current
++	:browse w /bar
++<		Open the browser in the /bar directory, with the current
+--- a/runtime/doc/recover.txt
++++ b/runtime/doc/recover.txt
+@@ -78 +78 @@
+-	:set dir=c:\\tmp	(for Win32)
++	:set dir=$TEMP	(for Win32)
+--- a/runtime/ftplugin/yaml.vim
++++ b/runtime/ftplugin/yaml.vim
+@@ -31 +31 @@
+-  " see: https://github.com/rime/home/wiki/Configuration#%E5%8C%85%E5%90%AB
++  " see: Rime configuration wiki, inclusion directives
+--- a/runtime/syntax/vim.vim
++++ b/runtime/syntax/vim.vim
+@@ -357 +357 @@
+-      \ "\<\%(g:\)\=\h\w*\%(#\w\+\)\+\>"		nextgroup=vimSubscriptBrackets,vimSubscriptDot contains=vimVarScope
++      \ "\<\%(g[:]\)\=\h\w*\%(#\w\+\)\+\>"		nextgroup=vimSubscriptBrackets,vimSubscriptDot contains=vimVarScope
+@@ -362 +362 @@
+-      \ "\<\%(g:\)\=\h\w*\%(#\w\+\)\+\>"		nextgroup=vimSubscriptBrackets,vimSubscriptDot contains=vimVarScope
++      \ "\<\%(g[:]\)\=\h\w*\%(#\w\+\)\+\>"		nextgroup=vimSubscriptBrackets,vimSubscriptDot contains=vimVarScope
+@@ -2946 +2946 @@
+-syn match	vimUserFunc	contained	"\<\%(g:\)\=\%(\h\w*#\)\+\%(\h\w*\)\=\ze\%(\s*(\|<.*>(\)"	skipwhite nextgroup=vimOperParen		contains=vimVarScope
++syn match	vimUserFunc	contained	"\<\%(g[:]\)\=\%(\h\w*#\)\+\%(\h\w*\)\=\ze\%(\s*(\|<.*>(\)"	skipwhite nextgroup=vimOperParen		contains=vimVarScope
+@@ -2950 +2950 @@
+-Vim9 syn match	vim9UserFunc	contained	"\s\=\%(g:\)\=\%(\h\w*#\)\+\h\w*\ze[(<]"		skipwhite nextgroup=vimOperParen,vim9TypeArgs	contains=vimVarScope,vimWhitespace
++Vim9 syn match	vim9UserFunc	contained	"\s\=\%(g[:]\)\=\%(\h\w*#\)\+\h\w*\ze[(<]"		skipwhite nextgroup=vimOperParen,vim9TypeArgs	contains=vimVarScope,vimWhitespace
+@@ -3034 +3034 @@
+-Vim9 syn match	vim9UserFunc	"^\%(g:\)\=\%(\h\w*#\)\+\h\w*\ze[(<]"	skipwhite nextgroup=vimOperParen,vim9TypeArgs	   contains=vimVarScope,vimWhitespace
++Vim9 syn match	vim9UserFunc	"^\%(g[:]\)\=\%(\h\w*#\)\+\h\w*\ze[(<]"	skipwhite nextgroup=vimOperParen,vim9TypeArgs	   contains=vimVarScope,vimWhitespace

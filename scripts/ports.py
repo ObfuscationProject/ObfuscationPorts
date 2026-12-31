@@ -44,6 +44,12 @@ def check(selected: list[str]) -> list[dict]:
             other = found.setdefault(archive["archive"], archive)
             if other != archive:
                 raise ValueError(f"{name}: {archive['archive']} is pinned differently elsewhere")
+    # Check the whole catalogue even when building just one package.
+    applets = (PACKAGES / "busybox/applets.txt").read_text().splitlines()
+    exports = {cmd for package in names() for cmd in load(package)["exports"]}
+    conflicts = exports.intersection(["busybox", *applets])
+    if conflicts:
+        raise ValueError("BusyBox would shadow store commands: " + ", ".join(sorted(conflicts)))
     return list(found.values())
 
 
@@ -83,8 +89,8 @@ def build(selected: list[str], arch: str, archives: Path, out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("list", "check", "fetch", "build"))
-    parser.add_argument("names", nargs="*", metavar="PACKAGE", help="default: every package")
+    parser.add_argument("action", choices=("list", "check", "fetch", "build", "stage"))
+    parser.add_argument("names", nargs="*", metavar="PACKAGE", help="default: all packages supporting the action")
     parser.add_argument("--archives", type=Path, default=ROOT / "archives")
     parser.add_argument("--arch", default="x86_64")
     parser.add_argument("--out", type=Path, help="default: build/ARCH")
@@ -96,9 +102,20 @@ def main() -> None:
     if args.action == "list":
         print("\n".join(selected))
         return
+    if args.action in ("stage", "build"):
+        key = "image" if args.action == "stage" else "exports"
+        selected = [name for name in selected if load(name).get(key)]
+        for name in args.names:
+            if name not in selected:
+                parser.error(f"{name} does not support {args.action}")
     pins = check(selected)
     if args.action == "fetch":
         fetch(pins, args.archives)
+    elif args.action == "stage":
+        out = args.out or ROOT / "build" / args.arch
+        for name in selected:
+            subprocess.run([sys.executable, "-IB", ROOT / "scripts/build_stage.py", args.arch,
+                            args.archives.resolve(), out.resolve()], cwd=PACKAGES / name, check=True)
     elif args.action == "build":
         build(selected, args.arch, args.archives, args.out or ROOT / "build" / args.arch)
 

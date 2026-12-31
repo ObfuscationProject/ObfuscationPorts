@@ -29,6 +29,10 @@ The packages are in `build/ARCH/repo`, their build records in
 architecture pass `--arch` and set `OK_APP_PROFILES` as the SDK's
 `docs/APP_SDK.md` describes.
 
+With `patch` installed, `python3 scripts/ports.py stage vim busybox` builds
+[image stages](docs/image-stages.md) under `build/ARCH/stages`. Vim also
+builds as a store package. BusyBox is image-only and skipped by `build`.
+
 ## Rules
 
 - Change upstream sources only through patches or configuration kept beside the
