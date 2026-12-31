@@ -141,3 +141,36 @@ interfaces, session policy, tests and release decisions. See the
 [consumer notes](wayland.md) for the target build changes.
 
 Run the focused checks with `python3 -B -m unittest discover -s tests`.
+
+## Release sets
+
+Both named sets contain BusyBox and Vim image stages and the Wayland
+library stage. `release` adds the distribution store selection of curl,
+Git, htop, less, Lua, GNU Make, Mbed TLS, nano, Neovim, SQLite, TinyCC,
+tmux and tree. `release-small` rehearses the same process with Lua, tree
+and TinyCC. The only profile exception is TinyCC on the six architectures
+without its backend. The producer reports that omission and records it in
+`not_offered`. Missing inputs and failed builds are errors on every profile.
+
+A set directory has exactly `manifest.json`, `stages/` and `repo/`.
+The manifest uses the same JSON encoding and digest conventions as stages.
+In schema version 1 the fields are
+
+* `schema_version`, `name`, `architecture`, `mode` and `sdk_sha256` (the
+  application SDK manifest).
+* `commit` (the full recipe commit ID) and `source_sha256` (SHA-256 of
+  `git archive --format=tar --prefix=ObfuscationPorts/ COMMIT`). Keep that
+  commit available to the distribution, including this build procedure,
+  all patches, notices and shared helpers.
+* `sources` maps each input archive filename to its digest. The SDK binds
+  its own components separately.
+* `stages` maps each name to the digest of `stages/NAME/manifest.json`.
+  Each stage inventory transitively binds its entire payload.
+* `packages` maps the exact SDK package filename in `repo/` to its
+  `sha256` and `recipe_sha256`. `not_offered` lists unsupported names.
+
+The SDK checks private build paths before the producer exports the OAPs.
+Keep the set immutable. It contains neither producer work directories nor
+an index, signing material or distribution track policy. A review should
+compare the Git export, descriptors, stage policies and store exports with
+the OS release inputs before approving the set digest.
