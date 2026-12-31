@@ -1,0 +1,33 @@
+{
+  "name": "tcc",
+  "version": "0.9.27",
+  "license": "LGPL-2.1-or-later",
+  "summary": "Tiny C Compiler with static musl development files",
+  "exports": [
+    "tcc"
+  ],
+  "system": "recipe",
+  "archives": [
+    {
+      "name": "tcc",
+      "version": "0.9.27",
+      "license": "LGPL-2.1-or-later",
+      "archive": "tcc-0.9.27.tar.bz2",
+      "url": "https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2",
+      "sha256": "de23af78fca90ce32dff2dd45b3432b2334740bb9bb7b05bf60fdbfc396ceb9c"
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "-v"
+      ]
+    }
+  ],
+  "architectures": [
+    "i386",
+    "x86_64",
+    "arm32",
+    "aarch64"
+  ]
+}
