@@ -49,19 +49,21 @@ backend for rv32, rv64, loongarch64, mips, mips64 or ppc. In particular,
 rv64 needs both a RISC-V code generator and ELF relocation support.
 Building all packages skips TinyCC there. Requesting it explicitly fails.
 
-PACE 1.3.11 is offered on x86_64 with a hosted C++ SDK, matching g++, Perl
-and `patch`. It uses the ObfuscationOS event queue through the SDK's
-`<eq/eq.h>`. The package includes `paced`, its `pace-get` alias, Mozilla
-roots, a sample site and C++ development files. From the installed files
-directory, unpack them with `base64 -d share/pace/sdk.tar.xz.b64 | tar -xJ`.
-To test the installed server, run `python3 -IB package.py test
---arch x86_64 --out ../../build/x86_64 --kernel "$KERNEL" --rootfs "$DISK"`
-from `packages/pace` with a maintenance image. Running `pace-get` without
-arguments exercises HTTP over loopback and requires `/dev/events`.
+[PACE 1.3.11](docs/pace.md) is offered on i386, x86_64, aarch64 and arm32.
+Use a hosted C++ SDK, its matching g++, Perl and `patch`. On i386 use the
+SDK's C++ override of `bits/alltypes.h` for every C++ object. The recipe
+chooses `obfuscation32` or `obfuscation64` from the SDK's target ELF class.
+The [profile matrix](docs/pace.md#profile-matrix) lists the hosted runtime
+and toolchain requirements for the six profiles awaiting guest checks.
 
-For i386, the hosted SDK must supply its C++ override of `bits/alltypes.h`
-so `size_t` and `ptrdiff_t` match the compiler's types. Qualify a full C++
-rebuild with that SDK and the `obfuscation32` OpenSSL target before enabling it.
+PACE uses the native ObfuscationOS event queue through `<eq/eq.h>`.
+Running `pace-get` without arguments exercises HTTP over loopback and
+requires `/dev/events`. The package includes `paced`, its `pace-get` alias,
+Mozilla roots, a sample site and C++ development files. From the installed
+files directory, unpack them with
+`base64 -d share/pace/sdk.tar.xz.b64 | tar -xJ`.
+See [guest qualification](docs/pace.md#guest-qualification) for the
+installation and event queue checks.
 
 Building all packages skips packages declaring `"cxx": true` when the
 selected SDK has no hosted C++ runtime. Naming one explicitly fails.
