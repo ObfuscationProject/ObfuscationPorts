@@ -1,4 +1,4 @@
-"""Run one image recipe in its package directory, with the pinned SDK's builder."""
+"""Run one stage recipe in its package directory, with the pinned SDK's builder."""
 import hashlib
 import json
 import os
@@ -22,7 +22,8 @@ def write_stage(directory, files, manifest):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         # Preserve the executable bit on scripts shipped with the upstream suite.
-        mode = 0o755 if name.startswith("bin/") or source.stat().st_mode & 0o111 else 0o644
+        executable = name.startswith("bin/") or source.stat().st_mode & 0o111
+        mode = 0o755 if executable and manifest.get("kind") != "library" else 0o644
         target.chmod(mode)
         inventory["stage/" + name] = dict(size=target.stat().st_size, mode=mode,
                                            sha256=hashlib.sha256(target.read_bytes()).hexdigest())
@@ -70,15 +71,23 @@ def build(arch, archives, out):
         recipe = runpy.run_path(b.local("recipe.py"))
         sources = {p["name"]: sdk_port.unpack(p, archives, work) for p in project["archives"]}
         files = recipe["stage"](b, **sources)
-        program = files["bin/" + name]
-        musl_cc.mark_linux(program, driver)
-        app_build.check(program, arch, c_only=True)
         manifest = dict(schema_version=1, name=name, version=project["version"], architecture=arch,
                         mode=mode, sdk_sha256=pin, sources={p["archive"]: p["sha256"] for p in project["archives"]},
                         inputs={Path(k).resolve().relative_to(Path.cwd().parents[1]).as_posix(): v
                                 for k, v in b.inputs.items()})
+        if project.get("library"):
+            manifest["kind"] = "library"
+        else:
+            program = files["bin/" + name]
+            musl_cc.mark_linux(program, driver)
+            app_build.check(program, arch, c_only=True)
         ready = work / "image"
         digest = write_stage(ready, files, manifest)
+        if project.get("library"):
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+            from image_stage import read_stage
+            read_stage(ready, digest, kind="library", name=name, version=project["version"],
+                       architecture=arch, mode=mode, sdk_sha256=pin, sources=manifest["sources"])
         ready.rename(target)
         print(target / "manifest.json", digest)
 

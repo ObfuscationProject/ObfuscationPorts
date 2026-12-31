@@ -1,4 +1,4 @@
-"""Image builder side of the stage contract. No SDK or package checkout required."""
+"""Read image and library stages without an SDK or package checkout."""
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ import stat
 
 
 def read_stage(directory, manifest_sha256, *, name, version, architecture, mode, sdk_sha256,
-               sources, inspect_elf, expected_applets=None, store_exports=None):
+               sources, kind="image", inspect_elf=None, expected_applets=None, store_exports=None):
     """Check a private, stationary stage against trusted release inputs and return its inventory."""
     def unique(pairs):
         result = dict(pairs)
@@ -41,6 +41,10 @@ def read_stage(directory, manifest_sha256, *, name, version, architecture, mode,
     manifest = json.loads(raw, object_pairs_hook=unique)
     expected = dict(name=name, version=version, architecture=architecture, mode=mode,
                     sdk_sha256=sdk_sha256, sources=sources)
+    if kind == "library":
+        expected["kind"] = "library"
+    elif kind != "image" or not callable(inspect_elf):
+        raise ValueError("expected a library or an image with an ELF inspector")
     if (not isinstance(manifest, dict) or set(manifest) != {*expected, "schema_version", "inputs", "files"}
             or type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1
             or mode not in ("debug", "release") or any(manifest[k] != v for k, v in expected.items())):
@@ -50,7 +54,11 @@ def read_stage(directory, manifest_sha256, *, name, version, architecture, mode,
     check_pins(manifest["inputs"])
     files = manifest["files"]
     program = "stage/bin/" + name
-    if not isinstance(files, dict) or program not in files:
+    if not isinstance(files, dict):
+        raise ValueError("invalid stage inventory")
+    if kind == "library" and not any(key.startswith("stage/lib/") for key in files):
+        raise ValueError("missing static archive")
+    if kind == "image" and program not in files:
         raise ValueError("missing stage program")
 
     # Walk the actual tree without ever opening a path supplied by the manifest.
@@ -79,14 +87,20 @@ def read_stage(directory, manifest_sha256, *, name, version, architecture, mode,
             data = child.read_bytes()
             if entry != dict(size=len(data), mode=permissions, sha256=hashlib.sha256(data).hexdigest()):
                 raise ValueError(f"stage file mismatch: {key}")
-            if key == program:
+            if kind == "library":
+                roots = ("stage/include/", "stage/generated/", "stage/share/", "stage/lib/")
+                if permissions != 0o644 or not key.startswith(roots) or data.startswith(b"\x7fELF"):
+                    raise ValueError(f"unexpected library file or mode: {key}")
+                if key.startswith("stage/lib/") and (not key.endswith(".a") or not data.startswith(b"!<arch>\n")):
+                    raise ValueError(f"expected a regular static archive: {key}")
+            elif key == program:
                 inspect_elf(data, architecture)
             seen.add(key)
 
     visit(root / "stage")
     if seen != set(files):
         raise ValueError("missing or non-canonical stage files")
-    if name == "busybox":
+    if kind == "image" and name == "busybox":
         applets = "stage/share/busybox/applets"
         if applets not in seen or not expected_applets or store_exports is None:
             raise ValueError("BusyBox requires reviewed applets and store exports")

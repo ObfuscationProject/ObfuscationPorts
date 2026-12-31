@@ -1,0 +1,92 @@
+{
+  "name": "wayland",
+  "version": "1.26.0",
+  "license": "MIT, FTL and xkeyboard-config notices",
+  "summary": "Static Wayland, Pixman, libxkbcommon and FreeType with protocols and US keyboard data",
+  "exports": [],
+  "system": "recipe",
+  "library": true,
+  "archives": [
+    {
+      "name": "wayland",
+      "version": "1.26.0",
+      "license": "MIT",
+      "archive": "wayland-1.26.0.tar.xz",
+      "url": "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz",
+      "sha256": "64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3",
+      "skip_symlinks": [
+        "wayland-1.26.0/git-blame-ignore-revs"
+      ]
+    },
+    {
+      "name": "wayland-protocols",
+      "version": "1.50",
+      "license": "MIT",
+      "archive": "wayland-protocols-1.50.tar.xz",
+      "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.50/downloads/wayland-protocols-1.50.tar.xz",
+      "sha256": "4460c20cfcf68b994a5ee206ed15fc19ad312f16c96075186e83b0e3f4aa48a5"
+    },
+    {
+      "name": "pixman",
+      "version": "0.46.4",
+      "license": "MIT",
+      "archive": "pixman-0.46.4.tar.gz",
+      "url": "https://cairographics.org/releases/pixman-0.46.4.tar.gz",
+      "sha256": "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c",
+      "skip_symlinks": [
+        "pixman-0.46.4/.gitlab-ci.d/01-docker/target-env/linux-ppc.env",
+        "pixman-0.46.4/.gitlab-ci.d/01-docker/target-env/linux-ppc64.env",
+        "pixman-0.46.4/.gitlab-ci.d/01-docker/target-env/windows-686.env",
+        "pixman-0.46.4/.gitlab-ci.d/01-docker/target-env/windows-amd64.env",
+        "pixman-0.46.4/.gitlab-ci.d/01-docker/target-env/windows-arm64-v8.env",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-386-gnu.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-386-llvm.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-amd64-gnu.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-amd64-llvm.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-arm64-v8-gnu.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-arm64-v8-llvm.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-mipsel-gnu.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-mipsel-llvm.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-ppc64le-gnu.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-ppc64le-llvm.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-riscv64-gnu.meson",
+        "pixman-0.46.4/.gitlab-ci.d/meson-cross/linux-riscv64-llvm.meson"
+      ]
+    },
+    {
+      "name": "libxkbcommon",
+      "version": "1.7.0",
+      "license": "MIT",
+      "archive": "libxkbcommon-1.7.0.tar.xz",
+      "url": "https://xkbcommon.org/download/libxkbcommon-1.7.0.tar.xz",
+      "sha256": "65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247"
+    },
+    {
+      "name": "xkeyboard-config",
+      "version": "2.43",
+      "license": "Permissive notices in COPYING and symbols/inet for the staged subset. The full source also contains BSD-labelled layouts",
+      "archive": "xkeyboard-config-xkeyboard-config-2.43.tar.gz",
+      "url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/archive/xkeyboard-config-2.43/xkeyboard-config-xkeyboard-config-2.43.tar.gz",
+      "sha256": "460cd2fd1e880a6f223951a6cbafb67a99569f7556360151e49b43e4e60601e9",
+      "source_dir": "xkeyboard-config-xkeyboard-config-2.43",
+      "skip_symlinks": [
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/caps",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/esperanto",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/grp",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/japan",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/korean",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/lv2",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/lv3",
+        "xkeyboard-config-xkeyboard-config-2.43/symbols/lv5"
+      ]
+    },
+    {
+      "name": "freetype",
+      "version": "2.14.3",
+      "license": "FTL",
+      "archive": "freetype-2.14.3.tar.xz",
+      "url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.xz",
+      "sha256": "36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f"
+    }
+  ]
+}
