@@ -1,6 +1,4 @@
 """Static Gallium with a built-in GBM backend."""
-import hashlib
-import json
 import os
 import re
 import runpy
@@ -12,41 +10,7 @@ from pathlib import Path
 LIBRARIES = ["EGL", "GLESv1_CM", "GLESv2", "GL", "gbm"]
 
 
-def hosted_cxx(b):
-    if json.loads((b.sdk_root / "manifest.json").read_bytes())["cxx"]:
-        return [], [], []
-    # The stand-in supplies headers and a static runtime. GCC's own startup
-    # objects bracket .ctors and register exception frames on x86_64.
-    if b.arch != "x86_64" or not os.getenv("OK_MESA_LIBSTDCXX"):
-        raise ValueError("Mesa needs a hosted C++ SDK or OK_MESA_LIBSTDCXX on x86_64")
-    root = Path(os.environ["OK_MESA_LIBSTDCXX"]).resolve()
-    meta = json.loads((root / "manifest.json").read_bytes())
-    if (meta["architecture"] != b.arch or meta["host"] != b.linux_target or
-            meta["version"] != "14.2.0" or meta["library_dir"] != "stage/usr/lib"):
-        raise ValueError("wrong hosted libstdc++ target")
-    # Pin the actual headers and archive, independent of the producer's local paths.
-    pins = {key: value for key, value in meta["files"].items()
-            if key.startswith("stage/usr/include/") or key.endswith("/libstdc++.a")}
-    digest = hashlib.sha256(json.dumps(pins, sort_keys=True).encode()).hexdigest()
-    if digest != "f63da9925c6396d50c5023e5b948af723f1506baf10038ca4025487ae0947464":
-        raise ValueError("unexpected hosted libstdc++ manifest")
-    for name, value in pins.items():
-        if hashlib.sha256((root / name).read_bytes()).hexdigest() != value:
-            raise ValueError(f"hosted libstdc++ checksum mismatch: {name}")
-    inc = root / "stage/usr/include/c++" / meta["version"]
-    flags = [f"-I{inc}", f"-I{inc / meta['host']}", "-fexceptions", "-frtti",
-             f"-ffile-prefix-map={root}=/usr/src/libstdcxx"]
-
-    def startup(name):
-        path = subprocess.check_output(["ok-cc", "-print-file-name=" + name], env=b.env, text=True).strip()
-        if not Path(path).is_absolute() or not Path(path).is_file():
-            raise ValueError(f"missing GCC startup object: {name}")
-        return Path(path)
-
-    return flags, [startup("crtbegin.o")], [root / meta["library_dir"] / "libstdc++.a", startup("crtend.o")]
-
-
-def configure(b, mesa, libdrm, flags):
+def configure(b, mesa, libdrm):
     out = b.out
     inc = b.local("include/linux/types.h").parents[1]
     b.local("include/asm/ioctl.h")
@@ -72,7 +36,7 @@ pkg_config_libdir = '{out}/drm/meson-uninstalled'
 
 [built-in options]
 c_args = {common!r}
-cpp_args = {common + flags!r}
+cpp_args = {common!r}
 default_library = 'static'
 b_pie = false
 """)
@@ -126,9 +90,6 @@ def unpack(b, archive):
 def build(b, mesa, libdrm):
     common = runpy.run_path(b.local("../../lib/ports_common.py"))
     b.env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0")
-    if b.arch not in ("x86_64", "aarch64"):
-        raise ValueError("Mesa currently targets x86_64 and aarch64")
-    flags, begin, end = hosted_cxx(b)
     mesa = unpack(b, mesa)
     # libdrm normally rejects even an open DRM fd if its sysfs entry is absent.
     common["patch"](b, libdrm, "patches/drm-nodes.patch")
@@ -139,9 +100,9 @@ def build(b, mesa, libdrm):
     common["patch"](b, mesa, "patches/static-mutex.patch")
     # The shader cache on disk is keyed by the build ID, which a static program does not find.
     common["patch"](b, mesa, "patches/virgl-without-build-id.patch")
-    configure(b, mesa, libdrm, flags)
+    configure(b, mesa, libdrm)
     compile_mesa(b)
-    return package(b, mesa, libdrm, begin, end)
+    return package(b, mesa, libdrm)
 
 
 def libraries(b, mesa, libdrm):
@@ -164,20 +125,18 @@ def libraries(b, mesa, libdrm):
     return files
 
 
-def check(b, mesa, files, begin, end):
+def check(b, mesa, files):
     obj = b.compile(b.local("check/triangle.c"), [f"-I{mesa}/include", f"-I{mesa}/src/gbm/main"])
     program = b.out / "mesa-check"
     libs = [files[f"lib/lib{name}.a"] for name in ("EGL", "GLESv2", "gbm", "gallium", "drm")]
-    # The ELF toolchain emits .ctors. The SDK script does not KEEP them
-    # under --gc-sections, so use the hosted driver's normal static link.
-    b.run(["ok-c++", "-static", *begin, obj, "-Wl,--start-group", *libs, "-Wl,--end-group", *end,
+    b.run(["ok-c++", "-static", obj, "-Wl,--start-group", *libs, "-Wl,--end-group",
            "-o", program], b.out)
     return program
 
 
-def package(b, mesa, libdrm, begin, end):
+def package(b, mesa, libdrm):
     files = libraries(b, mesa, libdrm)
-    program = check(b, mesa, files, begin, end)
+    program = check(b, mesa, files)
     # The uncompressed archives alone exceed the store's 32 MiB payload limit.
     bundle = b.out / "mesa-static.tar.xz"
     with tarfile.open(bundle, "w:xz", preset=3, format=tarfile.USTAR_FORMAT) as stream:

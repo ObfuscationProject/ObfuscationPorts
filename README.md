@@ -18,9 +18,8 @@ against a pin from a source you trust before you use it. Recipes run as
 ordinary programs on your machine.
 
 [Mesa](packages/mesa/README.md) also needs host Meson (1.5 or newer), Ninja,
-Mako, PyYAML, packaging, Bison, Flex, pkg-config and patch. Use a hosted C++
-SDK or the documented x86_64 libstdc++ stand-in. This first port targets
-x86_64 and aarch64. Only x86_64 has been built.
+Mako, PyYAML, packaging, Bison, Flex, pkg-config and patch. It needs an SDK
+with hosted C++. It is offered on x86_64 only.
 
 ```sh
 export OK_APP_SDK=/opt/sdk/x86_64/app-sdk OK_APP_TOOLCHAIN=/opt/tc/x86_64-elf

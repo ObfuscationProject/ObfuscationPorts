@@ -6,6 +6,7 @@
   "exports": ["mesa-check"],
   "system": "recipe",
   "cxx": true,
+  "architectures": ["x86_64"],
   "archives": [
     {
       "name": "mesa",

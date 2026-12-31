@@ -26,14 +26,8 @@ subproject downloads. The tested host used Meson 1.13.1, Ninja 1.13.2,
 Python 3.12, Mako 1.4.3, PyYAML 6.0.5, packaging 26.4, Bison 3.8.2 and
 Flex 2.6.4. Use the same tools when comparing package hashes.
 
-Use a hosted C++ SDK. For an x86_64 export with `"cxx": null`, set
-`OK_MESA_LIBSTDCXX` to the qualified GCC 14.2.0 x86_64-debug build
-directory containing `manifest.json` and `stage/usr`. The temporary
-`hosted_cxx` adapter checks its header and library pins, selects the
-hosted headers ahead of musl and obtains the startup objects from GCC.
-With a hosted SDK it defers to `ok-c++` automatically. No OS checkout
-is read by the build. The aarch64 configuration needs its own hosted
-SDK and matching toolchain and has not been built.
+Use an SDK with hosted C++. No OS checkout is read by the build. The
+package is offered on x86_64 only, the one profile it was built and run on.
 
 Point `ARCHIVES` at the two pinned tarballs. Use a fresh output directory
 per build. For the x86_64 Linux host check, run
@@ -63,16 +57,6 @@ ok-cc -I"$KIT/include" -I"$KIT/include/libdrm" -c program.c -o program.o
 ok-c++ -static program.o -L"$KIT/lib" -Wl,--start-group \
     -lEGL -lGLESv2 -lgbm -lgallium -ldrm -Wl,--end-group -o program
 ```
-
-For the temporary x86_64 setup, use the same link with
-`$(ok-cc -print-file-name=crtbegin.o)` before `program.o`, then
-`$OK_MESA_LIBSTDCXX/stage/usr/lib/libstdc++.a` and
-`$(ok-cc -print-file-name=crtend.o)` after the group. See `check` in
-`recipe.py`. Keep constructor and exception sections in this link.
-Use this adapter only for Mesa and C consumers. The temporary SDK's
-static linker script leaves priority constructors outside `.ctors`.
-An independent `std::cout` probe failed at startup because of this.
-Mesa and the check have no such priority constructors.
 
 The small `linux/types.h` and `asm/ioctl.h` adapters provide the scalar
 types and musl ioctl encodings expected by the vendored DRM headers.
