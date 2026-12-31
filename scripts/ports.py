@@ -80,13 +80,31 @@ def fetch(pins: list[dict], directory: Path) -> None:
         print("fetched", pin["archive"], flush=True)
 
 
-def build(selected: list[str], arch: str, archives: Path, out: Path) -> None:
+def build(selected: list[str], arch: str, archives: Path, out: Path, *, aggregate=False) -> None:
     sdk = os.environ.get("OK_APP_SDK")
     if not sdk:
         raise ValueError("set OK_APP_SDK to an authenticated application SDK")
     for name in selected:
-        subprocess.run([Path(sdk) / "bin/oksdk", "package", "--arch", arch, "--archives", archives.resolve(),
-                        "--out", out.resolve()], cwd=PACKAGES / name, check=True)
+        project = PACKAGES / name
+        profiles = load(name).get("architectures")
+        if profiles and arch not in profiles and arch != "all":
+            if not aggregate:
+                raise ValueError(f"{name} is not offered on {arch}")
+            print(f"Skipping {name} on {arch} (no upstream backend)", flush=True)
+            continue
+        command = [Path(sdk) / "bin/oksdk"]
+        if (project / "package.py").is_file():
+            command = [sys.executable, "-IB", "package.py"]
+        targets = {arch: out}
+        if profiles and arch == "all":
+            # Match oksdk's per-profile output layout while omitting unsupported backends.
+            if not os.getenv("OK_APP_PROFILES"):
+                raise ValueError("--arch all requires OK_APP_PROFILES")
+            rows = json.loads(Path(os.environ["OK_APP_PROFILES"]).read_bytes())
+            targets = {a: out / a / rows[a].get("mode", os.getenv("OK_APP_MODE", "release")) for a in profiles}
+        for target, directory in targets.items():
+            subprocess.run([*command, "package", "--arch", target, "--archives", archives.resolve(),
+                            "--out", directory.resolve()], cwd=project, check=True)
 
 
 def main() -> None:
@@ -123,7 +141,7 @@ def main() -> None:
             subprocess.run([sys.executable, "-IB", ROOT / "scripts/build_stage.py", args.arch,
                             args.archives.resolve(), out.resolve()], cwd=PACKAGES / name, check=True)
     elif args.action == "build":
-        build(selected, args.arch, args.archives, args.out or ROOT / "build" / args.arch)
+        build(selected, args.arch, args.archives, args.out or ROOT / "build" / args.arch, aggregate=not args.names)
 
 
 if __name__ == "__main__":

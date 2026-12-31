@@ -35,6 +35,16 @@ builds as a store package. BusyBox is image-only and skipped by `build`.
 With Bison and the Expat development files, `python3 scripts/ports.py stage wayland`
 builds a [library stage](docs/image-stages.md#library-stages) for static linking.
 
+Python needs host zlib development files. Its recipe builds the matching
+host interpreter for the generators and bytecode compiler. A package-local
+`package.py` uses the SDK to stage the exported `python` link to `python3`
+and the empty `lib/python3.15/lib-dynload` directory.
+
+TinyCC 0.9.27 supports i386, x86_64, arm32 and aarch64. It has no native
+backend for rv32, rv64, loongarch64, mips, mips64 or ppc. In particular,
+rv64 needs both a RISC-V code generator and ELF relocation support.
+Building all packages skips TinyCC there. Requesting it explicitly fails.
+
 ## Rules
 
 - Change upstream sources only through patches or configuration kept beside the
