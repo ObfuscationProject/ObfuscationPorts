@@ -1,0 +1,35 @@
+{
+  "name": "less",
+  "version": "679",
+  "license": "LicenseRef-Less",
+  "summary": "less terminal pager",
+  "exports": [
+    "less"
+  ],
+  "system": "recipe",
+  "archives": [
+    {
+      "name": "less",
+      "version": "679",
+      "license": "LicenseRef-Less",
+      "archive": "less-679.tar.gz",
+      "url": "https://www.greenwoodsoftware.com/less/less-679.tar.gz",
+      "sha256": "9b68820c34fa8a0af6b0e01b74f0298bcdd40a0489c61649b47058908a153d78"
+    },
+    {
+      "name": "ncurses",
+      "version": "6.5",
+      "license": "X11",
+      "archive": "ncurses-6.5.tar.gz",
+      "url": "https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz",
+      "sha256": "136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6"
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "--version"
+      ]
+    }
+  ]
+}

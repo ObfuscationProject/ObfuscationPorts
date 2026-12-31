@@ -1,0 +1,29 @@
+{
+  "name": "mbedtls",
+  "version": "3.6.8",
+  "license": "Apache-2.0 OR GPL-2.0-or-later",
+  "summary": "Mbed TLS, CA certificates and HTTPS fetch client",
+  "exports": [
+    "https-fetch"
+  ],
+  "system": "recipe",
+  "archives": [
+    {
+      "name": "mbedtls",
+      "version": "3.6.8",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "archive": "mbedtls-3.6.8.tar.bz2",
+      "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2",
+      "sha256": "bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b"
+    },
+    {
+      "name": "cacert",
+      "version": "2026-12-03",
+      "license": "MPL-2.0",
+      "archive": "cacert-2026-12-03.pem",
+      "url": "https://curl.se/ca/cacert-2026-12-03.pem",
+      "sha256": "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12",
+      "kind": "file"
+    }
+  ]
+}

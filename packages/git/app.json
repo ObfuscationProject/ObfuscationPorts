@@ -1,0 +1,63 @@
+{
+  "name": "git",
+  "version": "2.50.1",
+  "license": "GPL-2.0-only",
+  "summary": "Git version control with HTTPS transport",
+  "exports": [
+    "git"
+  ],
+  "system": "recipe",
+  "archives": [
+    {
+      "name": "git",
+      "version": "2.50.1",
+      "license": "GPL-2.0-only",
+      "archive": "git-2.50.1.tar.xz",
+      "url": "https://www.kernel.org/pub/software/scm/git/git-2.50.1.tar.xz",
+      "sha256": "7e3e6c36decbd8f1eedd14d42db6674be03671c2204864befa2a41756c5c8fc4",
+      "skip_symlinks": [
+        "git-2.50.1/RelNotes"
+      ]
+    },
+    {
+      "name": "curl",
+      "version": "8.15.0",
+      "license": "curl",
+      "archive": "curl-8.15.0.tar.xz",
+      "url": "https://curl.se/download/curl-8.15.0.tar.xz",
+      "sha256": "6cd0a8a5b126ddfda61c94dc2c3fc53481ba7a35461cf7c5ab66aa9d6775b609"
+    },
+    {
+      "name": "mbedtls",
+      "version": "3.6.8",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "archive": "mbedtls-3.6.8.tar.bz2",
+      "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2",
+      "sha256": "bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b"
+    },
+    {
+      "name": "cacert",
+      "version": "2026-12-03",
+      "license": "MPL-2.0",
+      "archive": "cacert-2026-12-03.pem",
+      "url": "https://curl.se/ca/cacert-2026-12-03.pem",
+      "sha256": "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12",
+      "kind": "file"
+    },
+    {
+      "name": "zlib",
+      "version": "1.4",
+      "license": "Zlib",
+      "archive": "zlib-1.4.tar.xz",
+      "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz",
+      "sha256": "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "--version"
+      ]
+    }
+  ]
+}

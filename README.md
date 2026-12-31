@@ -1,0 +1,47 @@
+# ObfuscationPorts
+
+Third-party programs for the ObfuscationOS package store. Each package builds
+with an application SDK alone, without a checkout of the system or the kernel.
+
+| Path | Contents |
+| --- | --- |
+| `packages/NAME/app.json` | Version, licence, commands and upstream archives with their addresses and SHA-256 pins |
+| `packages/NAME/recipe.py` | The build steps. The SDK calls `build` with a builder and the unpacked sources |
+| `packages/NAME/*` | Patches, configuration and notices that only this package needs |
+| `scripts/ports.py` | Checks, fetches and builds the packages |
+
+## Build
+
+You need Linux on x86_64, Python 3.11 or newer, `cc`, `gcc`, GNU make, an
+application SDK and the SysToolchain release the SDK names. Check the SDK
+against a pin from a source you trust before you use it. Recipes run as
+ordinary programs on your machine.
+
+```sh
+export OK_APP_SDK=/opt/sdk/x86_64/app-sdk OK_APP_TOOLCHAIN=/opt/tc/x86_64-elf
+export OK_APP_MODE=release OK_APP_SHA256="$MANIFEST_PIN" OK_APP_TARGET_RELEASE="$SYSTEM_VERSION"
+python3 scripts/ports.py fetch
+python3 scripts/ports.py build nano lua
+```
+
+The packages are in `build/ARCH/repo`, their build records in
+`build/ARCH/records`. The builds do not use the network. For another
+architecture pass `--arch` and set `OK_APP_PROFILES` as the SDK's
+`docs/APP_SDK.md` describes.
+
+## Rules
+
+- Change upstream sources only through patches or configuration kept beside the
+  recipe, and say in the recipe why.
+- Every upstream source and every bundled library brings its licence into
+  `share/licenses/NAME`.
+- The same inputs give the same bytes. Do not record times, host paths or the
+  order of directory entries.
+- All ten architectures stay in the matrix: i386, x86_64, aarch64, arm32, rv64,
+  rv32, loongarch64, mips, mips64 and ppc. Say so here when upstream has no
+  backend for one of them.
+- Signing keys never belong in this repository or on a build machine. The
+  distribution reviews, signs and publishes the packages.
+
+The recipes and scripts of this repository are under the GNU General Public
+License, version 3 (`LICENSE`). Each program keeps its own licence.
