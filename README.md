@@ -82,3 +82,24 @@ selected SDK has no hosted C++ runtime. Naming one explicitly fails.
 
 The recipes and scripts of this repository are under the GNU General Public
 License, version 3 (`LICENSE`). Each program keeps its own licence.
+
+## Offline release sets
+
+Use [release_set.py](scripts/release_set.py) in a Git checkout at the reviewed
+commit. It builds the recipes from a fresh export of HEAD. Changes in the
+working directory never enter the recipe tree. Supply one authenticated
+application SDK, its manifest SHA-256, the matching cross tools, a populated
+offline archive directory and a fresh output directory for each profile.
+
+```sh
+python3 scripts/release_set.py release --arch x86_64 --mode release \
+  --sdk "$SDK" --sdk-sha256 "$SDK_PIN" --toolchain "$TC" \
+  --archives "$ARCHIVES" --out "$D/set"
+```
+
+For PowerPC also pass `--ppc-clang`. Use `--keep-going` to try independent
+members after a failure. Any failure returns nonzero and leaves no set.
+The [format and membership](docs/image-stages.md#release-sets) include
+the upstream pins and the hash of the exact recipe export. Review and
+authenticate the printed manifest pin independently. The distribution
+prepares and signs the offline repository on its own side.
