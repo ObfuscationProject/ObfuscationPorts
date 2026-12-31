@@ -28,6 +28,11 @@ def configure(b, source, *options, cc="ok-cc", cppflags="", ldflags="", variable
            *options], source)
 
 
+def patch(b, source, *names):
+    for name in names:
+        b.run(["patch", "-p1", "--forward", "--batch", "--no-backup-if-mismatch", "-d", source, "-i", b.local(name)], b.out)
+
+
 def notices(name, source, *files):
     return {f"share/licenses/{name}/{file}": source / file for file in files}
 
