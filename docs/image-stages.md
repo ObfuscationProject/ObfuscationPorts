@@ -1,0 +1,93 @@
+# Image stages
+
+Use the same pinned SDK, toolchain, mode and archive directory as for a store
+build. The host also needs `patch`. For example, after setting the variables
+in the README, run
+
+```sh
+python3 scripts/ports.py fetch vim busybox
+python3 scripts/ports.py stage vim busybox --arch x86_64 --out build/x86_64
+```
+
+Each successful build publishes a fresh `OUT/stages/NAME` and prints the
+SHA-256 of its manifest. Choose another output directory for a rebuild.
+Compilation uses the SDK's recipe builder and unpacker. It verifies the SDK,
+toolchain, pinned archives and stripped static executable. No target runs.
+For arm32 comparisons, compile all application and ncurses objects with the
+SDK's `-fno-short-enums`. The bare-metal compiler defaults to short enums.
+
+Set `"image": true` in `app.json` and define `stage(b, **sources)` in
+`recipe.py`. Return a mapping from payload paths to local files. Use
+`b.local` for recipe inputs. Nonempty `exports` also enable `build` and
+require a store recipe. With no package arguments, `stage` selects all image
+recipes and `build` selects all store recipes. `list`, `check` and `fetch`
+cover both.
+
+## Format 1
+
+The directory contains exactly `manifest.json` and `stage/`. The latter
+contains regular files and their parent directories. No links, special
+files or empty directories are allowed. The manifest is UTF-8 JSON with
+unique keys, written with sorted keys, two-space indentation and a final
+newline. The digest covers the exact bytes of this file.
+
+| Field | Value |
+| --- | --- |
+| `schema_version` | Integer 1 |
+| `name`, `version` | Package identity from the descriptor |
+| `architecture`, `mode` | SDK profile, e.g. `x86_64` and `release` |
+| `sdk_sha256` | Pin of the SDK's `manifest.json` |
+| `sources` | Upstream archive filenames mapped to SHA-256 |
+| `inputs` | Repository-relative paths of the descriptor, recipe and local inputs mapped to SHA-256 |
+| `files` | Every file under `stage/`, keyed by path including `stage/`, mapped to an object with `size`, `mode` and `sha256` |
+
+All hashes are lowercase hexadecimal. Sizes are byte counts. Modes are JSON
+integers, 420 for 0644 and 493 for 0755. Directory permissions and timestamps
+are outside the format. Path components use letters, digits and `._+@-` in
+ASCII, with no `.` or `..` components. The only binary under `stage/bin` is
+the executable named for the package.
+
+## Admission in the image builder
+
+Copy `lib/image_stage.py` into the image tools. Authenticate the manifest
+pin through the distribution's signed release metadata. Review the file
+inventory, archive and local input pins before signing. A digest printed by
+the producer alone cannot establish trust. Use a private directory that
+cannot change during admission and copying. For example, given a reviewed
+release record and the image builder's existing ELF inspector, call
+
+```python
+from image_stage import read_stage
+from static_elf import inspect_static_elf
+
+manifest = read_stage(
+    directory, record["manifest_sha256"], name=record["name"], version=record["version"],
+    architecture=arch, mode=mode, sdk_sha256=record["sdk_sha256"],
+    sources=record["sources"], inspect_elf=inspect_static_elf,
+    expected_applets=record.get("applets"), store_exports=store_exports,
+)
+```
+
+The reader verifies the complete tree and returns the manifest. For BusyBox
+it requires the reviewed list of applets and all store command names. It
+adds the verified `applets` list to the result. Copy only admitted files,
+check the destination bytes against `manifest["files"][path]["sha256"]`
+and apply the recorded mode. Keep image selection, additional inventory
+policy, link creation, guest tests and signing in the distribution.
+
+* Vim provides `stage/bin/vim` and `stage/usr/share/{vim,terminfo,licenses}`.
+  The selected runtime follows `runtime.txt`, plus `vimrc` and help tags for
+  the selected manuals. The OS decides whether to link `view` and `vimdiff`.
+  `vi` belongs to BusyBox. The store package exports only `vim`, uses its
+  active store prefix and carries the runtime under `share/vim`. Its extra
+  patch changes drive examples, a wiki reference and equivalent syntax
+  patterns that the SDK's host path check rejects. The complete patch ships
+  compressed with the notices. The system runtime retains the upstream text.
+* BusyBox provides `stage/bin/busybox`, `stage/share/licenses/busybox/{LICENSE,NOTICES}`
+  and `stage/share/busybox/{applets,.config,testsuite/}`. The image builder
+  installs applet links, handles rescue precedence, maps notices to
+  `/usr/share/licenses` and chooses whether to install the test files.
+  Review changes to `applets.txt` alongside the configuration. The generated
+  links must match it exactly and no applet may shadow a store export.
+
+Run the focused checks with `python3 -B -m unittest discover -s tests`.
