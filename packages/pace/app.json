@@ -1,0 +1,83 @@
+{
+  "name": "pace",
+  "version": "1.3.11",
+  "license": "MIT",
+  "summary": "PACE gateway, HTTP client and C++20 libraries",
+  "exports": [
+    "paced",
+    "pace-get"
+  ],
+  "system": "recipe",
+  "cxx": true,
+  "archives": [
+    {
+      "name": "pace",
+      "version": "1.3.11",
+      "license": "MIT",
+      "archive": "pace-1.3.11.tar.gz",
+      "url": "https://github.com/TabNahida/PACE/archive/refs/tags/v1.3.11.tar.gz",
+      "sha256": "fbc738b4c51326af98248eafe018873362a056768ac2af0ed4e6ddd4f70389cd",
+      "source_dir": "PACE-1.3.11"
+    },
+    {
+      "name": "openssl",
+      "version": "3.5.7",
+      "license": "Apache-2.0",
+      "archive": "openssl-3.5.7.tar.gz",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.7/openssl-3.5.7.tar.gz",
+      "sha256": "a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8"
+    },
+    {
+      "name": "zlib",
+      "version": "1.4",
+      "license": "Zlib",
+      "archive": "zlib-1.4.tar.xz",
+      "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz",
+      "sha256": "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
+    },
+    {
+      "name": "tomlplusplus",
+      "version": "3.4.0",
+      "license": "MIT",
+      "archive": "tomlplusplus-3.4.0.tar.gz",
+      "url": "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz",
+      "sha256": "8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155"
+    },
+    {
+      "name": "cacert",
+      "version": "2026-12-03",
+      "license": "MPL-2.0",
+      "archive": "cacert-2026-12-03.pem",
+      "url": "https://curl.se/ca/cacert-2026-12-03.pem",
+      "sha256": "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12",
+      "kind": "file"
+    },
+    {
+      "name": "doctest",
+      "version": "2.5.3",
+      "license": "MIT",
+      "archive": "doctest-2.5.3.tar.gz",
+      "url": "https://github.com/doctest/doctest/archive/refs/tags/v2.5.3.tar.gz",
+      "sha256": "174ebc4e769928959614789c5b4e9c3d0a0f81a62bb608756b127bfebfb21331"
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "--features"
+      ],
+      "expect": "{\"version\":\"1.3.11\",\"crypto\":\"openssl\",\"features\":[\"http1\",\"tls\",\"http2\",\"http3\",\"dns\"]}"
+    },
+    {
+      "args": [
+        "check",
+        "-c",
+        "/var/pkg/store/pace/cur/files/share/pace/static.toml"
+      ],
+      "expect": "configuration OK"
+    }
+  ],
+  "architectures": [
+    "x86_64"
+  ]
+}

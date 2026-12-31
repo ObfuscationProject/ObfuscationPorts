@@ -45,6 +45,23 @@ backend for rv32, rv64, loongarch64, mips, mips64 or ppc. In particular,
 rv64 needs both a RISC-V code generator and ELF relocation support.
 Building all packages skips TinyCC there. Requesting it explicitly fails.
 
+PACE 1.3.11 is offered on x86_64 with a hosted C++ SDK, matching g++, Perl
+and `patch`. It uses the ObfuscationOS event queue through the SDK's
+`<eq/eq.h>`. The package includes `paced`, its `pace-get` alias, Mozilla
+roots, a sample site and C++ development files. From the installed files
+directory, unpack them with `base64 -d share/pace/sdk.tar.xz.b64 | tar -xJ`.
+To test the installed server, run `python3 -IB package.py test
+--arch x86_64 --out ../../build/x86_64 --kernel "$KERNEL" --rootfs "$DISK"`
+from `packages/pace` with a maintenance image. Running `pace-get` without
+arguments exercises HTTP over loopback and requires `/dev/events`.
+
+For i386, the hosted SDK must supply its C++ override of `bits/alltypes.h`
+so `size_t` and `ptrdiff_t` match the compiler's types. Qualify a full C++
+rebuild with that SDK and the `obfuscation32` OpenSSL target before enabling it.
+
+Building all packages skips packages declaring `"cxx": true` when the
+selected SDK has no hosted C++ runtime. Naming one explicitly fails.
+
 ## Rules
 
 - Change upstream sources only through patches or configuration kept beside the
