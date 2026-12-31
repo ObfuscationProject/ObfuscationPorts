@@ -1,0 +1,18 @@
+{
+  "repository": "ObfuscationProject/ObfuscationOS",
+  "run": 52874433810,
+  "mode": "debug",
+  "toolchain": "0.1.1",
+  "profiles": {
+    "x86_64": {
+      "triple": "x86_64-elf",
+      "sdk_sha256": "4e79d618f0509b329cd077b13f3d774561d8efbf4b01b1121cb8db8b5a893d05",
+      "toolchain_sha256": "f943e8511f05cd6801efaec373b005e8c535bbad786035c74df0c05bdd8272a4"
+    },
+    "arm32": {
+      "triple": "arm-none-eabi",
+      "sdk_sha256": "389aabd2fe6c8915223f73e5082a4acb86f3e6708c35f1d443ec198eb6cb1ab2",
+      "toolchain_sha256": "f10871a697d29a8f240aaaa2a46680253b882eb6fe006098ff0705ec7e4bf894"
+    }
+  }
+}
