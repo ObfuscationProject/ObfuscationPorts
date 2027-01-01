@@ -1,0 +1,20 @@
+NetSurf 3.11 and the ObfuscationPorts browser patches are distributed
+under GPL version 2 only. See COPYING. This build uses FreeType under
+GPL version 2 and Mbed TLS under GPL version 2 or later, choosing v2.
+The browser uses the system fonts at run time.
+
+The public suffix data in libnspsl/public_suffix_list.dat and the
+Mozilla CA data are covered by the Mozilla Public License version 2.0.
+See MPL-2.0. The suffix list is in the NetSurf 3.11 source distribution.
+The CA data is installed in share/cacert.pem. The same licence covers
+window.h, the window interface of ObfuscationKernel. Its source is in the
+ObfuscationPorts repository, packages/netsurf.
+
+This software is based in part on the work of the Independent JPEG Group.
+The package uses the libjpeg-turbo decompression API under the IJG terms.
+
+GCC runtime objects are included under GPL version 3 or later with the
+GCC Runtime Library Exception version 3.1. See gcc/COPYING3 and
+gcc/COPYING.RUNTIME under share/licenses. On MIPS64, the binary128
+supplement uses LGPL 2.1 or later with additional linking permission
+and the GCC runtime exception for its machine definitions.
