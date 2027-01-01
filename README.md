@@ -21,6 +21,10 @@ ordinary programs on your machine.
 Mako, PyYAML, packaging, Bison, Flex, pkg-config and patch. It needs an SDK
 with hosted C++. It is offered on x86_64 only.
 
+[NetSurf 3.11](packages/netsurf/README.md) needs pkg-config, Perl and
+the zlib development files on the host. It opens `/dev/windows` directly. See the package manual for the
+profile list, runtime licence checks and desktop tests.
+
 ```sh
 export OK_APP_SDK=/opt/sdk/x86_64/app-sdk OK_APP_TOOLCHAIN=/opt/tc/x86_64-elf
 export OK_APP_MODE=release OK_APP_SHA256="$MANIFEST_PIN" OK_APP_TARGET_RELEASE="$SYSTEM_VERSION"
@@ -83,7 +87,9 @@ selected SDK has no hosted C++ runtime. Naming one explicitly fails.
   distribution reviews, signs and publishes the packages.
 
 The recipes and scripts of this repository are under the GNU General Public
-License, version 3 (`LICENSE`). Each program keeps its own licence.
+License, version 3 (`LICENSE`), except where marked otherwise. Each
+program keeps its own licence. The NetSurf patches are GPL-2.0-only,
+its window interface declarations MPL-2.0.
 
 ## Offline release sets
 

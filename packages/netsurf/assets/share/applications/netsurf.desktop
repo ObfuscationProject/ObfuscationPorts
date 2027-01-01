@@ -1,0 +1,7 @@
+ID=netsurf
+EXEC=/usr/pkg/bin/netsurf
+NAME_EN=NetSurf
+NAME_ZH=NetSurf 浏览器
+ORDER=86
+APP_ID=org.netsurf.browser
+ICON=app
